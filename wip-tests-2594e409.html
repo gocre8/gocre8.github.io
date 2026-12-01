@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Material Tests in Progress</title>
+<link href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,300;0,400;0,500;1,300&family=Courier+Prime&display=swap" rel="stylesheet">
+<style>
+:root{
+  --white:#fff; --bg:#f4f6f9; --surface-alt:#eff1f4; --ink:#222; --ink-soft:#666; --ink-ghost:#999;
+  --line:#eaeaea; --border:#e0e3e8; --border-soft:#eceef2; --accent:#2a4a82; --accent-pale:#e5ecf7;
+  --ok:#1a5c2a; --ok-pale:#e6f1e8; --warn:#7a5200; --warn-pale:#f8efdc; --err:#8a1010; --err-pale:#f6e3e3;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--white);color:var(--ink);font:300 16px/1.6 Jost,system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:32px 16px 64px}
+h1{font-weight:300;font-size:30px;line-height:1.2;margin:0 0 6px}
+h2{font-weight:400;font-size:21px;margin:48px 0 6px;padding-top:20px;border-top:1px solid var(--line)}
+h3{font-weight:500;font-size:16px;margin:24px 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+ul,ol{margin:0 0 12px;padding-left:22px;max-width:70ch}
+li{margin:3px 0}
+a{color:var(--accent)}
+b,strong{font-weight:500}
+.meta{color:var(--ink-soft);font-size:14px;margin-bottom:18px}
+.kicker{font:400 11px/1 Jost;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);margin:0 0 10px}
+.note{background:var(--bg);border:1px solid var(--border-soft);border-radius:3px;padding:12px 16px;margin:16px 0;font-size:15px}
+.note p:last-child{margin:0}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin:18px 0 0}
+nav.toc a{text-decoration:none;border-bottom:1px solid var(--border)}
+.mono{font-family:"Courier Prime",monospace;font-size:14px}
+.conf{font-family:"Courier Prime",monospace;font-size:13px;color:var(--ink-soft);white-space:nowrap}
+.tag{display:inline-block;font:400 11px/1 Jost;letter-spacing:.06em;text-transform:uppercase;padding:4px 7px;border-radius:3px;white-space:nowrap}
+.t-ok{background:var(--ok-pale);color:var(--ok)}
+.t-warn{background:var(--warn-pale);color:var(--warn)}
+.t-err{background:var(--err-pale);color:var(--err)}
+.t-info{background:var(--accent-pale);color:var(--accent)}
+.t-old{background:var(--surface-alt);color:var(--ink-soft)}
+.lessons{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:14px 0}
+.lesson{border:1px solid var(--border-soft);border-radius:3px;padding:12px 14px;background:var(--white)}
+.lesson b{display:block;margin-bottom:4px}
+.lesson p{margin:0;font-size:15px}
+.jars{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin:16px 0}
+.jar{border:1px solid var(--border-soft);border-radius:3px;overflow:hidden;background:var(--white);display:flex;flex-direction:column}
+.jar img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;background:var(--surface-alt);cursor:zoom-in}
+.jar .noimg{aspect-ratio:4/5;display:grid;place-items:center;background:var(--surface-alt);color:var(--ink-ghost);font-size:14px}
+.jar .body{padding:12px 14px 14px;font-size:15px}
+.jar h3{margin:0 0 4px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.jar dl{margin:8px 0 0;display:grid;grid-template-columns:auto 1fr;gap:3px 10px}
+.jar dt{color:var(--ink-soft);font-size:13px}
+.jar dd{margin:0}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:12px 0}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{font-weight:400;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
+.scroll{overflow-x:auto}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{counter-increment:s;position:relative;padding-left:34px;margin:8px 0}
+.steps li::before{content:counter(s);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;background:var(--surface-alt);font:400 12px/22px Jost;text-align:center}
+footer{margin-top:56px;padding-top:16px;border-top:1px solid var(--line);color:var(--ink-soft);font-size:14px}
+dialog{border:0;padding:0;max-width:94vw;max-height:94vh;background:transparent}
+dialog img{max-width:94vw;max-height:88vh;display:block}
+dialog::backdrop{background:rgba(0,0,0,.8)}
+dialog p{color:#fff;margin:8px 0 0;font-size:14px}
+@media (max-width:600px){h1{font-size:25px} main{padding-top:20px}}
+</style>
+</head>
+<body>
+<main>
+<p class="kicker">Works in Public · WiP28 · work in progress</p>
+<h1>Material tests in progress</h1>
+<p class="meta">Updated December 1, 2026 · Geoffrey Owen Miller</p>
+
+<p>This is a working record of the material tests behind my polarized-light sculpture for Riverside Park. The idea is a film sculpture inside a clear liquid or solid that closely matches the film's refractive index, so the film nearly disappears in normal light and shows color through polarizers. The piece installs in 2028 and has to survive about 12 months outdoors, down to roughly −15 °C in winter.</p>
+
+<div class="note">
+<p><b>How to read this page.</b> These are tests, not final decisions. Each identification or claim has a percentage next to it showing how sure I am, and things I've only read about are marked as unverified. Some materials here were tried earlier and are now much less likely for the final piece. They're marked that way.</p>
+</div>
+
+<nav class="toc" aria-label="Sections">
+  <a href="#jars">1. UV jar tests</a>
+  <a href="#roof">2. Roof test starting now</a>
+  <a href="#polarizers">3. Polarizer tests</a>
+  <a href="#liquids">4. Liquid research</a>
+  <a href="#tide">5. Tank and "tide" study</a>
+  <a href="#next">6. Next steps</a>
+</nav>
+
+<!-- 1 -->
+<h2 id="jars">1. UV jar tests</h2>
+<p>I found seven old test containers, with no labels, that sat in a window for months to a year (probably behind a diffuser, since direct sun made them leak) and then spent years in a dark box. One of them, C1, also spent time on the roof. On November 30 I worked out what is in each one with a handheld refractometer (RI 1.44–1.52, temperature-compensated), a water drop test and a close look, and recorded what the light did to them.</p>
+
+<h3>What they showed</h3>
+<div class="lessons">
+  <div class="lesson"><b>BOPP film held up in mineral oil</b><p>The film in C1 is still strongly birefringent after window and roof time. The roof haze cleared once it came indoors, so it was probably cold or moisture, not UV damage <span class="conf">~60%</span>.</p></div>
+  <div class="lesson"><b>Silicone caulk swells in mineral oil</b><p>C7's silicone caulk lid is swollen and oily. Any seal touching an oil needs to be a material rated for oil.</p></div>
+  <div class="lesson"><b>Polarizer edges let liquid in</b><p>Black dots spread from the cut edge of the polarizer in C7, likely oil getting into the film's exposed edge <span class="conf">~65%, not tested</span>. Polarizer edges need sealing or framing.</p></div>
+  <div class="lesson"><b>UV resin yellowed</b><p>The small UV-resin object in C4 yellowed. The clear plastic and the 3D-printed part next to it did not.</p></div>
+  <div class="lesson"><b>Water-based liquids grew mold</b><p>C5 and C6 grew mold. Any water-based mix needs a preservative.</p></div>
+  <div class="lesson"><b>Epoxy blocks stayed clear</b><p>The cast blocks C2 and C3 are solid and clear after window time. C3 has many bubbles, and C2 has a crack or delamination line.</p></div>
+</div>
+
+<div class="jars">
+  <article class="jar">
+    <img src="wip-tests-2594e409/C1.jpg" alt="C1: glass container of clear liquid with BOPP film inside" loading="lazy">
+    <div class="body">
+      <h3>C1 <span class="tag t-old">mineral oil · earlier</span></h3>
+      <p>Glass box, sealed. BOPP film inside. The only one on the roof, probably from about Aug 22, 2026 <span class="conf">~55%</span>.</p>
+      <dl><dt>Liquid</dt><dd>Mineral oil <span class="conf">~85%</span></dd>
+      <dt>RI</dt><dd class="mono">1.47</dd>
+      <dt>Result</dt><dd>Film still clear and birefringent. Hazy on the roof, cleared indoors.</dd></dl>
+    </div>
+  </article>
+  <article class="jar">
+    <img src="wip-tests-2594e409/C2.jpg" alt="C2: clear cast resin block with BOPP film" loading="lazy">
+    <div class="body">
+      <h3>C2 <span class="tag t-info">solid block</span></h3>
+      <p>Cast resin block with BOPP film inside.</p>
+      <dl><dt>Material</dt><dd>Clear 1:1 epoxy <span class="conf">~70%</span></dd>
+      <dt>Result</dt><dd>Solid and clear. Crack or delamination line. Going on the roof now.</dd></dl>
+    </div>
+  </article>
+  <article class="jar">
+    <img src="wip-tests-2594e409/C3.jpg" alt="C3: clear resin block with a polarizer square and bubbles" loading="lazy">
+    <div class="body">
+      <h3>C3 <span class="tag t-info">solid block</span></h3>
+      <p>Resin block with BOPP and a polarizer square. Possibly two pours.</p>
+      <dl><dt>Material</dt><dd>Clear 1:1 epoxy <span class="conf">~70%</span></dd>
+      <dt>Result</dt><dd>Solid and clear. Many bubbles. Film curled and may have lost some color. Going on the roof now.</dd></dl>
+    </div>
+  </article>
+  <article class="jar">
+    <img src="wip-tests-2594e409/C4.jpg" alt="C4: glass jar with oil, film, a UV resin object, a magnet and a 3D print" loading="lazy">
+    <div class="body">
+      <h3>C4 <span class="tag t-old">mineral oil · earlier</span></h3>
+      <p>Glass jar with BOPP, a UV-resin object, a neodymium magnet and a clear 3D print.</p>
+      <dl><dt>Liquid</dt><dd>Mineral oil <span class="conf">~75%</span></dd>
+      <dt>RI</dt><dd class="mono">1.463</dd>
+      <dt>Result</dt><dd>UV resin yellowed. Plastic still clear. Magnet whole. A yellow-brown deposit, source unknown.</dd></dl>
+    </div>
+  </article>
+  <article class="jar">
+    <img src="wip-tests-2594e409/C5.jpg" alt="C5: container of pale yellow liquid with a brown ring" loading="lazy">
+    <div class="body">
+      <h3>C5 <span class="tag t-err">mold</span></h3>
+      <p>Pale yellow liquid with a brown ring.</p>
+      <dl><dt>Liquid</dt><dd>Water-based <span class="conf">~65%</span></dd>
+      <dt>RI</dt><dd>Below 1.44 (no edge on the meter)</dd>
+      <dt>Result</dt><dd>Mold growth. Dry-down and fridge tests still to do.</dd></dl>
+    </div>
+  </article>
+  <article class="jar">
+    <img src="wip-tests-2594e409/C6.jpg" alt="C6: container of mostly water with sediment and mold" loading="lazy">
+    <div class="body">
+      <h3>C6 <span class="tag t-err">mold</span></h3>
+      <p>Mostly water, with sediment and a brown ring.</p>
+      <dl><dt>Liquid</dt><dd>Mostly water <span class="conf">~75%</span></dd>
+      <dt>RI</dt><dd>Below 1.44 (no edge on the meter)</dd>
+      <dt>Result</dt><dd>Mold and sediment. Dry-down and fridge tests still to do.</dd></dl>
+    </div>
+  </article>
+  <article class="jar">
+    <img src="wip-tests-2594e409/C7.jpg" alt="C7: jar with oil, polarizer film and a swollen silicone lid" loading="lazy">
+    <div class="body">
+      <h3>C7 <span class="tag t-old">mineral oil · earlier</span></h3>
+      <p>Jar with a polarizer and a silicone caulk lid.</p>
+      <dl><dt>Liquid</dt><dd>Mineral oil <span class="conf">~75%</span></dd>
+      <dt>RI</dt><dd class="mono">1.462</dd>
+      <dt>Result</dt><dd>Lid swollen and oily. Black dots spreading from the polarizer's cut edge.</dd></dl>
+    </div>
+  </article>
+  <article class="jar">
+    <div class="noimg">Photo coming</div>
+    <div class="body">
+      <h3>C8 <span class="tag t-info">solid block</span></h3>
+      <p>A smaller cast block, not yet photographed.</p>
+      <dl><dt>Material</dt><dd>Possibly UV resin (not yet checked)</dd>
+      <dt>Result</dt><dd>Will join the roof test.</dd></dl>
+    </div>
+  </article>
+</div>
+<p style="font-size:14px;color:var(--ink-soft)">Mineral oil is much less likely for the final piece because NYC Parks raised petroleum-spill reporting concerns at the 10/6 crit. It isn't fully ruled out, and these jars still tell me how films, seals and polarizers behave in an oil.</p>
+<p style="font-size:14px;color:var(--ink-soft)">Still to do: check the meter against a known liquid (glycerin is about 1.473), re-read C1, C4 and C7 one after another with an alcohol clean between them, and finish the dry-down and fridge tests on C5 and C6.</p>
+
+<!-- 2 -->
+<h2 id="roof">2. Roof test starting now</h2>
+<p>The three solid blocks (C2, C3 and C8) go on the roof for the first time. Up to now they've only had filtered window light, so the roof is a new and much harsher exposure. They stay bare and unsprayed, so they remain a clean long-term record.</p>
+<ol class="steps">
+  <li><b>Baseline before they go up.</b> Mark two or three spots on each block. Photograph each one on a white card with a gray card in the frame, same place and light every time, once in plain light and once between crossed polarizers. Read a spectrophotometer at each spot over a white tile and log b* (a yellowness number, so a rising b* means yellowing).</li>
+  <li><b>Dark control.</b> Cover half of each block's top with foil. The two halves get the same heat and weather but different light, so any difference between them comes from light.</li>
+  <li><b>Protection tested on offcuts, not on the blocks.</b> Small pieces of the same resin go next to the blocks: one bare, one with UV spray, one under window glass and one under UV-filtering acrylic. This matches the window polarizer test below.</li>
+  <li><b>Reads.</b> Same photos and b* readings on December 22, then monthly.</li>
+</ol>
+
+<!-- 3 -->
+<h2 id="polarizers">3. Polarizer tests</h2>
+<p>The film I have now is inexpensive LCD-TV replacement polarizer film, peel-and-stick, with liners on both sides. It's probably standard iodine-PVA between TAC layers <span class="conf">~85%</span>, and that type is the least stable in heat, humidity and UV. So the home tests below are meant to find its limits before I spend money on better film.</p>
+<div class="scroll"><table>
+<thead><tr><th>Test</th><th>What it checks</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td>T1 Linear + axis</td><td>Rotate over a screen. Mark the axis on each sheet.</td><td><span class="tag t-warn">to do</span></td></tr>
+<tr><td>T2 Hidden retarder</td><td>Crossed pair, tilted 30–45°. Colored patches would mean a built-in compensation layer.</td><td><span class="tag t-warn">to do</span></td></tr>
+<tr><td>T3 Leak color</td><td>Color and darkness of a crossed pair. Blue or violet suggests iodine type.</td><td><span class="tag t-warn">to do</span></td></tr>
+<tr><td>T4 Hot water</td><td>Sealed scrap held at 80–100 °C. Heat only, far below lamination temperatures.</td><td><span class="tag t-old">optional</span></td></tr>
+<tr><td>T5 Sun / UV</td><td>Sunny window for 3–4 weeks: half under foil, one behind acrylic, one behind glass, plus a dark control.</td><td><span class="tag t-info">running · read 12/22</span></td></tr>
+<tr><td>T6 Adhesive</td><td>Stuck to acrylic and glass offcuts, in the window test. Watching for bubbles, lifting and edge yellowing.</td><td><span class="tag t-info">running · read 12/22</span></td></tr>
+<tr><td>T7 Cold-pour</td><td>Polarizer and BOPP scraps cast in clear resin, then checked under a second polarizer for survival and stress colors.</td><td><span class="tag t-old">optional</span></td></tr>
+<tr><td>Fabricator</td><td>Ask a glass fabricator to run scraps through an EVA/PVB lamination cycle.</td><td><span class="tag t-old">planned January</span></td></tr>
+</tbody></table></div>
+
+<h3>Better film if needed</h3>
+<p>All supplier figures are the suppliers' own claims, not independent tests.</p>
+<ul>
+  <li><b>3Dlens HP high-temperature film:</b> 200 × 250 mm for $10, 500 × 1000 mm for $89. Claims 105 °C for 500 h and −40/85 °C cycling. Works out to about $172–200/m².</li>
+  <li><b>Polarization.com:</b> linear film at about $114/m², and a high-temperature film with adhesive rated 1,000 h at 105 °C.</li>
+  <li><b>Mecan SZLP40N:</b> about 42% transmittance, tested at 80 °C, −30 °C and 60 °C / 90% humidity for 500 h each.</li>
+  <li><b>Edmund Optics XP40HT:</b> high-temperature film up to 200 × 200 mm, price on request.</li>
+</ul>
+<p><b>Biggest open question:</b> whether any polarizer film survives long-term contact with the liquid. C7 suggests a cut edge doesn't, at least in mineral oil. The plan is a small coupon soak of each candidate film, plus asking suppliers for oil-compatibility and spectral data.</p>
+
+<!-- 4 -->
+<h2 id="liquids">4. Liquid research</h2>
+<p>The film is BOPP, whose refractive index is about 1.50–1.52. The best match is a clear liquid near 1.505 that doesn't freeze, doesn't attack polypropylene or acrylic, stays clear in sun, and is safe if it leaks in a park. This is the ranked shortlist for hands-on testing, from research done in October 2026 (prices are estimates).</p>
+<div class="scroll"><table>
+<thead><tr><th>#</th><th>Candidate</th><th>RI</th><th>Why it's on the list</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Phenyl-methyl silicone fluid (Gelest PMM-5021 class)</td><td class="mono">1.500</td><td>Pours down to −51 °C, inert, doesn't attack PP, not a petroleum product.</td></tr>
+<tr><td>2</td><td>Cosmetic silicone blend (phenyl trimethicone + PH-1555)</td><td class="mono">~1.50</td><td>Same family, more available. Estimated $900–1,400 per 3 gal.</td></tr>
+<tr><td>3</td><td>Gelest OE 50 silicone gel</td><td class="mono">1.49</td><td>Cures to a soft solid around the film, so nothing can leak. Expensive, so a small inner cell only.</td></tr>
+<tr><td>4</td><td>Thiodiethanol + water or glycerin</td><td class="mono">~1.50</td><td>Lower toxicity than expected, and its index drifts less with temperature. Suppliers may ask about end use.</td></tr>
+<tr><td>5</td><td>Propylene glycol + benzyl alcohol, in glass</td><td class="mono">~1.50</td><td>Cheapest. Glass only, since benzyl alcohol attacks acrylic.</td></tr>
+</tbody></table></div>
+<h3>Other directions</h3>
+<ul>
+  <li><b>No liquid at all:</b> have an awards shop cast the film into a solid acrylic block (RI 1.49), or cast it myself in clear resin. The epoxy blocks above are an early version of this. Watch for stress colors from curing.</li>
+  <li><b>Double containment:</b> a sealed inner cell inside the outer box answers the spill concern for any liquid.</li>
+  <li><b>Physical limit:</b> every liquid's index shifts with temperature faster than the film's, so across −15 to 60 °C the edges of the film will fade in and out a little, never disappear completely <span class="conf">~70%</span>.</li>
+</ul>
+<h3>Bench tests for the shortlist</h3>
+<p>Film strips photographed between crossed polarizers in each liquid at fridge, room and warm temperatures. A 30-day film soak at 60 °C. A 72-hour freezer test. Eight-plus weeks of sun behind UV-filtering acrylic against a dark control. Acrylic crazing on bent strips. My full materials database has more than 400 entries and sits in a private repository, so it's summarized here rather than linked.</p>
+
+<!-- 5 -->
+<h2 id="tide">5. Tank and "tide" study</h2>
+<p>A design study for a liquid level that slowly rises and falls about 4–5 inches with daily temperature, using no electricity. The precedent is the Atmos clock, which has run for decades on a sealed bellows that responds to a degree of temperature change.</p>
+<ul>
+  <li>The liquid's own expansion is far too weak. A 2-ft column of oil rises only about 0.34 mm per °C, so the movement has to be pumped by a temperature-driven mechanism (a bellows, gas bulb or wax motor).</li>
+  <li>The volume moved per cycle is width × depth × rise. A 30″ × 2″ tank rising 5″ moves about 4.9 L. Thinner tanks move less liquid and also look better optically.</li>
+  <li>Status: concept and calculator only, nothing built. If the final piece goes solid (a cast block), the tide idea would need a different carrier.</li>
+</ul>
+
+<!-- 6 -->
+<h2 id="next">6. Next steps</h2>
+<ul>
+  <li>Roof test baseline, then reads on 12/22 and monthly.</li>
+  <li>Polarizer quick tests T1–T3. Window and adhesive tests read on 12/22.</li>
+  <li>Send sample and data requests to silicone-fluid and polarizer suppliers.</li>
+  <li>Bench-test the top two or three liquids against BOPP between crossed polarizers.</li>
+  <li>January: bring polarizer scraps to a glass fabricator for a lamination test.</li>
+</ul>
+
+<footer>
+<p>This work is part of the Works in Public fellowship at the Art Students League of New York, with the Riverside Park Conservancy and NYC Parks.</p>
+<p>Work in progress. Figures marked with % are my own confidence estimates. Supplier specifications are the suppliers' claims.</p>
+</footer>
+</main>
+
+<dialog id="zoom" aria-label="Enlarged photo"><img alt=""><p></p></dialog>
+<script>
+const dlg=document.getElementById('zoom'),zi=dlg.querySelector('img'),zp=dlg.querySelector('p');
+document.querySelectorAll('.jar img').forEach(im=>im.addEventListener('click',()=>{zi.src=im.src;zi.alt=im.alt;zp.textContent=im.alt;dlg.showModal();}));
+dlg.addEventListener('click',()=>dlg.close());
+function sendH(){try{parent.postMessage({type:'wiptests-height',height:document.documentElement.scrollHeight},'*');}catch(e){}}
+addEventListener('load',sendH);addEventListener('resize',sendH);
+</script>
+</body>
+</html>
