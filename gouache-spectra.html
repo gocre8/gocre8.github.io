@@ -446,7 +446,7 @@ function drawDetail(){
   const d=document.getElementById("detail"),it=slotItem(sel),fin=!!chartItem[sel];
   if(!it){d.innerHTML=`<div class="dname">${sel} · ${NAMES[sel]}</div><p class="more">Not scanned yet.</p>`;return}
   const par=(PARENTS[sel]||[]).map(slotItem).filter(Boolean);
-  d.innerHTML=`<div class="dhead"><div class="bigsw" style="background:${sw(it)}"></div><div><div class="dname">${sel} · ${NAMES[sel]}<span class="pill ${fin?"final":""}">${fin?"chart value":"in progress"}</span></div><div class="dsub num">${fmt(it)}</div>${DATA.goals&&DATA.goals[sel]?`<div class="dsub num">Goal (ideal middle): ${fmt(DATA.goals[sel])} · ${dE00(labOf(it),[DATA.goals[sel].L,DATA.goals[sel].a,DATA.goals[sel].b]).toFixed(1)} ΔE from it</div>`:""}</div></div><div class="plot" id="dplot"></div><p class="more">${par.length?`Dashed: the two colours it sits between (${(PARENTS[sel]).join(" and ")}). Curves show light, not how different colours look, so a mix that looks exactly halfway won't always sit halfway between the curves; the bars below show the difference you see.`:sel==="N"?"The gray made from all three primaries.":"A primary, straight from the tube. Paper shown dashed for reference."}</p>${par.length===2?'<div id="between" class="mixbar"></div><div id="desplit" class="mixbar"></div><div id="vbar" class="mixbar"></div><div id="cbar" class="mixbar"></div><div id="hbar" class="mixbar"></div>':''}${DATA.shares&&DATA.shares[sel]?'<details class="mixbar" id="ternfold"><summary class="glab" style="cursor:pointer">How much of each primary · for building the model</summary><div id="tern" style="margin-top:8px"></div></details>':''}${sel.startsWith("N")?`<p class="more" id="lean">${leanText(sel,it)}</p>`:""}
+  d.innerHTML=`<div class="dhead"><div class="bigsw" style="background:${sw(it)}"></div><div><div class="dname">${sel} · ${NAMES[sel]}<span class="pill ${fin?"final":""}">${fin?"chart value":"in progress"}</span></div><div class="dsub num">${fmt(it)}</div>${DATA.goals&&DATA.goals[sel]?`<div class="dsub num">Goal (ideal middle): ${fmt(DATA.goals[sel])} · ${dE00(labOf(it),[DATA.goals[sel].L,DATA.goals[sel].a,DATA.goals[sel].b]).toFixed(1)} ΔE from it</div>`:""}</div></div><div class="plot" id="dplot"></div><p class="more">${par.length?`Dashed: the two colours it sits between (${(PARENTS[sel]).join(" and ")}). Curves show light, not how different colours look, so a mix that looks exactly halfway won't always sit halfway between the curves; the bars below show the difference you see.`:sel==="N"?"The gray made from all three primaries.":"A primary, straight from the tube. Paper shown dashed for reference."}</p>${sel==="N"&&DATA.goals&&DATA.goals.N?'<div id="desplit" class="mixbar"></div><div id="nlean" class="mixbar"></div><div id="vbar" class="mixbar"></div><div id="cbar" class="mixbar"></div>':''}${par.length===2?'<div id="between" class="mixbar"></div><div id="desplit" class="mixbar"></div><div id="vbar" class="mixbar"></div><div id="cbar" class="mixbar"></div><div id="hbar" class="mixbar"></div>':''}${DATA.shares&&DATA.shares[sel]?'<details class="mixbar" id="ternfold"><summary class="glab" style="cursor:pointer">How much of each primary · for building the model</summary><div id="tern" style="margin-top:8px"></div></details>':''}${sel.startsWith("N")?`<p class="more" id="lean">${leanText(sel,it)}</p>`:""}
   
   <details class="more"><summary>Details</summary><p class="num">${it.paints||""}${it.pigments?" · "+it.pigments:""}<br>${it.recipe?"Recipe "+it.recipe+"<br>":""}${it.by||""}${it.term?" · "+it.term:""} · ${it.n} scan${it.n>1?"s":""}${fin?"":"<br>Working swatch: "+it.name}</p></details>`;
   const series=[{it,w:3}];
@@ -454,6 +454,7 @@ function drawDetail(){
   else if(sel!=="N")series.push({it:chartItem.Paper,dash:true,w:1.5,label:"Paper"});
   plot(document.getElementById("dplot"),series);
   if(par.length===2){drawBetween(sel,it,par);drawMixBars(sel,it,par)}
+  if(sel==="N")drawNeutral(sel,it);
   if(DATA.shares&&DATA.shares[sel])drawTern(sel,it);
 }
 // which way a neutral leans: hue family, how far from pure gray, and where its curve bumps up or dips
@@ -575,6 +576,7 @@ function drawDETests(k,it){
   const cell=(col,lab,sub,kind)=>`<div style="flex:1 1 0;min-width:0;text-align:center;margin:0 0 6px;overflow:hidden"><div style="height:44px;background:${col};${kind==="me"?"outline:2.5px solid var(--ink);outline-offset:-2.5px;position:relative;z-index:1":kind==="ideal"?"outline:2px dashed var(--ink);outline-offset:-2px;position:relative;z-index:1":""}"></div><div style="font:400 11px var(--f-num);color:${kind?"var(--ink)":"var(--ink-soft)"};margin-top:4px">${lab}</div><div class="stsub" style="font:400 10px var(--f-num);color:var(--ink-ghost)">${sub}</div></div>`;
   const css=`<style>@media(max-width:480px){.stsub{display:none}}</style>`;
   rows.forEach(r=>{
+    if(k==="N"&&r.name==="Value")return;   // N's lightness is a prediction, not something to step toward
     const c=[];
     for(const sgn of [-1,1])for(const d of STEPS){const t=stepFor(ME,u=>r.move(sgn*u),d,r.tmax);if(t!=null)c.push({pos:sgn*d,col:cssLab(r.move(sgn*t)),lab:`Δ${sgn<0?"−":"+"}${d}`,sub:r.fmt(sgn*t)})}
     c.push({pos:0,col:cssLab(ME),lab:k,sub:"now",kind:"me"});
@@ -589,6 +591,33 @@ function drawDETests(k,it){
     const line=`<p class="more" style="margin:8px 0 4px"><strong>Steps of 2, 4 and 6 ΔE00 each way</strong> (← ${r.lo} · ${r.hi} →). Δ = ΔE00 step; the small numbers under them are in this bar's units. Solid outline = ${k} now, dashed = ideal.${per?` Here 1 ΔE00 ≈ ${per.toFixed(1)}${unit}${di>=0.3?`, so ${raw.toFixed(1)}${unit} off = ${di.toFixed(1)} ΔE00`:""}. ${why}`:""}</p>`;
     const el=document.getElementById(hosts[r.name]);if(el)el.insertAdjacentHTML("beforeend",line+`<div style="display:flex;width:100%">${c.map(q=>cell(q.col,q.lab,q.sub,q.kind)).join("")}</div>`)});
   host.innerHTML=css+t2;
+}
+// ---------- N (12-03): which way the gray leans, and how far from its ideal ----------
+function drawNeutral(k,it){
+  const g=DATA.goals&&DATA.goals[k];if(!g)return;
+  mixBar(document.getElementById("vbar"),"Predicted lightness of a true gray (L*)",0,100,[],g.L,it.L,k,sw(it),L=>`lab(${L} 0 0)`,d=>Math.abs(d)<=1?"Within the prediction (±1)":`${Math.abs(d).toFixed(1)} ${d>0?"lighter":"darker"} than predicted`," Not a separate target: N is as neutral as the three paints allow, and its lightness is whatever results. 35.1 is the lightness a zero-chroma mix of the new paints is predicted to dry to (fit to five near-gray cups from 11-16, about ±1 L*). Fix the lean and the lightness follows.");
+  mixBar(document.getElementById("cbar"),"Saturation (chroma C*)",0,130,[],0,it.C,k,sw(it),C=>GRAY?`lab(${Math.max(it.L,45)} 0 0)`:`lch(${Math.max(it.L,45)} ${C} ${it.h})`,d=>d<1.5?"Saturation is right on":`${d.toFixed(1)} too strong`," A perfect gray has chroma 0.");
+  // lean circle: seen from above, gray at the centre
+  const host=document.getElementById("nlean"),w=Math.min(bw(host),420),cx=w/2,cy=150,R=118,cmax=Math.max(10,Math.ceil(it.C*1.6/5)*5),K=R/cmax,rad=Math.PI/180;
+  const P=(C,h)=>[cx+C*K*Math.cos(h*rad),cy-C*K*Math.sin(h*rad)];
+  let s=`<svg viewBox="0 0 ${w} 300" role="img" aria-label="Which way ${k} leans" style="display:block;width:100%;max-width:420px;height:auto;margin:0 auto">`;
+  for(let c=5;c<=cmax;c+=5){s+=`<circle cx="${cx}" cy="${cy}" r="${c*K}" fill="none" stroke="var(--line)"/>`;s+=T(cx+3,cy-c*K-2,c,"font-size:9px;fill:var(--ink-ghost);text-anchor:start")}
+  const spokes=["Y","C","M","CY","YM","CM"].map(q=>[q,slotItem(q)]).filter(x=>x[1]);
+  spokes.forEach(([q,o])=>{const e=P(cmax,o.h),prim=q.length===1;s+=`<line x1="${cx}" y1="${cy}" x2="${e[0]}" y2="${e[1]}" stroke="var(--line)" stroke-width="${prim?1.2:.7}" ${prim?"":'stroke-dasharray="3 3"'}/><circle cx="${e[0]}" cy="${e[1]}" r="${prim?9:6}" fill="${sw(o)}" stroke="rgba(0,0,0,.2)"/>`;const l=P(cmax*1.17,o.h);s+=T(l[0],l[1]+4,key(o),`fill:var(--ink${prim?"":"-soft"});font-size:${prim?12:10}px`)});
+  s+=`<circle cx="${cx}" cy="${cy}" r="6" fill="${GRAY?grayHex(g.L):`lab(${g.L} 0 0)`}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="2 2"/>`;
+  const n=P(it.C,it.h);s+=`<line x1="${cx}" y1="${cy}" x2="${n[0]}" y2="${n[1]}" stroke="var(--ink)" stroke-width="1.5"/><circle cx="${n[0]}" cy="${n[1]}" r="8" fill="${sw(it)}" stroke="var(--ink)" stroke-width="2.5"/>`+T(n[0],n[1]-13,k,"fill:var(--ink)");
+  s+=`</svg>`;
+  // nearest paints by hue, and the model's read of the recipe
+  // the two paints whose hues bracket N's hue
+  const ord=spokes.map(([q,o])=>[key(o),o.h]).sort((a,b)=>a[1]-b[1]);let br=null;
+  for(let i=0;i<ord.length;i++){const A=ord[i],B=ord[(i+1)%ord.length],span=((B[1]-A[1])+360)%360,off=((it.h-A[1])+360)%360;if(off<=span){br=[A,B,off,span];break}}
+  const lean=br?`between ${br[0][0]} (${Math.round(br[0][1])}°) and ${br[1][0]} (${Math.round(br[1][1])}°), closer to ${br[2]<br[3]/2?br[0][0]:br[1][0]}`:"";
+  const SH=DATA.shares&&DATA.shares[k],nm=q=>q==="M"?"R":q;
+  let rec="";if(SH&&SH.scan&&SH.ideal){const d=["Y","C","M"].map(q=>[q,100*((SH.scan[q]||0)-(SH.ideal[q]||0))]).sort((a,b)=>b[1]-a[1]);
+    rec=` The model reads this swatch as ${["Y","C","M"].map(q=>`${nm(q)} ${(100*(SH.scan[q]||0)).toFixed(0)}`).join(" / ")} by weight; the ideal gray is ${["Y","C","M"].map(q=>`${nm(q)} ${(100*(SH.ideal[q]||0)).toFixed(0)}`).join(" / ")}. So it has about ${d[0][1].toFixed(0)} points more ${nm(d[0][0])} than the ideal${d[2][1]<-1?` and ${(-d[2][1]).toFixed(0)} less ${nm(d[2][0])}`:""}.`}
+  const ok=it.C<1.5;
+  host.innerHTML=`<div class="mbhead"><span class="glab">Which way ${k} leans</span></div>${s}<p class="more"><strong>${ok?`${k} is close to a true gray (chroma ${it.C.toFixed(1)}).`:`${k} leans ${lean}: chroma ${it.C.toFixed(1)} at hue ${Math.round(it.h)}°.`}</strong> Seen from above: the dashed dot in the middle is the ideal (no hue), distance from the middle is chroma (rings every 5), and the spokes point to the paints.${rec}${SH&&SH.swatch==="old chart swatch"?` <strong>This is the old N jar</strong> (chart swatch ${it.name&&/\d/.test(it.name)?"":"from 10-26"}), mixed before the new paints of 11-11. The ideal comes from new-paint cups, so part of the lean may be old paint.`:SH&&SH.swatch?` Swatch: ${SH.swatch}.`:""}</p>`;
+  drawDETests(k,it);
 }
 function drawMixBars(k,it,par){
   const g=DATA.goals&&DATA.goals[k];
