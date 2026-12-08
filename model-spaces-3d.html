@@ -158,7 +158,7 @@ function draw(){const s=S();const tr=[];
   const gd=$('plot'); if(gd._fullLayout&&gd._fullLayout.scene) cam=gd._fullLayout.scene.camera;
   const c=JSON.parse(JSON.stringify(cam)); c.projection={type:$('ortho').checked?'orthographic':'perspective'};
   Plotly.react('plot',tr,{margin:{l:0,r:0,t:0,b:0},paper_bgcolor:'#fff',scene:{aspectmode:(ZM===1||!BASE)?'data':'manual',aspectratio:(ZM===1||!BASE)?undefined:{x:BASE.x*ZM,y:BASE.y*ZM,z:BASE.z*ZM},camera:c,
-    xaxis:{title:'',showticklabels:false},yaxis:{title:'',showticklabels:false},zaxis:{title:'lightness'}}},{displaylogo:false,responsive:true});
+    xaxis:{title:'',showticklabels:false},yaxis:{title:'',showticklabels:false},zaxis:{title:'lightness'}}},{displaylogo:false,displayModeBar:false,responsive:true});
   numbers(s);
   // 12-08 Geoffrey: the z turntable button put M at the top. Turntable makes lightness the up axis, which is undefined when looking straight down;
   // tip the eye a hair toward -y so Y (turned to +y on every chart) stays at the top of the screen.
