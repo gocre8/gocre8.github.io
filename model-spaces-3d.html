@@ -77,6 +77,7 @@
     <div class="btns">
       <button data-v="top">Top view</button><button data-v="side">Side view</button><button data-v="iso">3/4 view</button>
     </div>
+    <div class="btns"><button id="zin" type="button">Zoom in +</button><button id="zout" type="button">Zoom out &minus;</button><button id="zreset" type="button">Reset zoom</button></div>
     <label class="row"><input type="checkbox" id="ortho" checked> No perspective (true proportions)</label>
     <h2>Shape numbers</h2>
     <table id="tnum"><tbody></tbody></table>
@@ -135,11 +136,18 @@ function compTrace(s){const x=[],y=[],z=[],t=[];D.rim.forEach((r,i)=>{const p=s.
     hovertext:D.rim.map(r=>`light complement of ${r}`),hoverinfo:'text',showlegend:false};
   return [{type:'scatter3d',mode:'lines',x,y,z,line:{color:'#000',width:2,dash:'dash'},hoverinfo:'skip',showlegend:false},mk];}
 function solidTrace(s,k){const so=s.solids[k];return {type:'mesh3d',x:so.v.map(p=>p[0]),y:so.v.map(p=>p[1]),z:so.v.map(p=>p[2]),i:so.f.map(f=>f[0]),j:so.f.map(f=>f[1]),k:so.f.map(f=>f[2]),
-  color:STY[k][0],opacity:+$('op').value,hoverinfo:'name',name:STY[k][1],showscale:false,flatshading:true};}
+  color:STY[k][0],opacity:+$('op').value,hoverinfo:'skip',name:STY[k][1],showscale:false,flatshading:true};}
 function rulerTrace(s,k){const r=s.rulers[k];const ks=r.keys.filter((kk,i)=>ok(r.p[i])&&(!D.est[kk]||$('extras').checked));
   return {type:'scatter3d',mode:'markers',x:ks.map(kk=>r.p[r.keys.indexOf(kk)][0]),y:ks.map(kk=>r.p[r.keys.indexOf(kk)][1]),z:ks.map(kk=>r.p[r.keys.indexOf(kk)][2]),
     marker:{size:5,symbol:RSTY[k][2],color:RSTY[k][0]},hovertext:ks.map(kk=>`${RSTY[k][1]}: ${kk}`),hoverinfo:'text',showlegend:false};}
 let cam={eye:{x:0,y:0,z:2.3},up:{x:0,y:1,z:0}};
+// 12-08 Geoffrey: pinch-zoom didn't work on the iPad -> zoom buttons. With no perspective, Plotly zooms by scaling the scene (aspectratio), not by moving the eye.
+let ZM=1, BASE=null;
+function zoom(f){const gd=$('plot'),L=gd._fullLayout&&gd._fullLayout.scene;if(!L)return;
+  if(L.camera.projection&&L.camera.projection.type==='perspective'&&f!==0){const c=JSON.parse(JSON.stringify(L.camera));c.eye={x:c.eye.x/f,y:c.eye.y/f,z:c.eye.z/f};Plotly.relayout('plot',{'scene.camera':c});return;}
+  if(ZM===1||!BASE)BASE=JSON.parse(JSON.stringify(L.aspectratio));
+  ZM=f===0?1:Math.min(8,Math.max(0.3,ZM*f));
+  Plotly.relayout('plot',ZM===1?{'scene.aspectmode':'data'}:{'scene.aspectmode':'manual','scene.aspectratio':{x:BASE.x*ZM,y:BASE.y*ZM,z:BASE.z*ZM}});}
 function draw(){const s=S();const tr=[];
   for(const k of Object.keys(s.solids)) if(ON[k]) tr.push(solidTrace(s,k));
   if($('sheet').checked) tr.push(sheetTrace(s));
@@ -149,7 +157,7 @@ function draw(){const s=S();const tr=[];
   if($('spots').checked){tr.push(spotTrace(s,false)); if($('extras').checked) tr.push(spotTrace(s,true));}
   const gd=$('plot'); if(gd._fullLayout&&gd._fullLayout.scene) cam=gd._fullLayout.scene.camera;
   const c=JSON.parse(JSON.stringify(cam)); c.projection={type:$('ortho').checked?'orthographic':'perspective'};
-  Plotly.react('plot',tr,{margin:{l:0,r:0,t:0,b:0},paper_bgcolor:'#fff',scene:{aspectmode:'data',camera:c,
+  Plotly.react('plot',tr,{margin:{l:0,r:0,t:0,b:0},paper_bgcolor:'#fff',scene:{aspectmode:(ZM===1||!BASE)?'data':'manual',aspectratio:(ZM===1||!BASE)?undefined:{x:BASE.x*ZM,y:BASE.y*ZM,z:BASE.z*ZM},camera:c,
     xaxis:{title:'',showticklabels:false},yaxis:{title:'',showticklabels:false},zaxis:{title:'lightness'}}},{displaylogo:false,responsive:true});
   numbers(s);
   // 12-08 Geoffrey: the z turntable button put M at the top. Turntable makes lightness the up axis, which is undefined when looking straight down;
@@ -165,9 +173,10 @@ function numbers(s){const N=s.spots[iN];const R=D.rim.map(r=>s.spots[K.indexOf(r
 const VIEWS={top:{eye:{x:0,y:0,z:2.3},up:{x:0,y:1,z:0}},side:{eye:{x:0,y:-2.3,z:0.2},up:{x:0,y:0,z:1}},iso:{eye:{x:1.5,y:-1.5,z:1.1},up:{x:0,y:0,z:1}}};
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{cam=JSON.parse(JSON.stringify(VIEWS[b.dataset.v]));const c=JSON.parse(JSON.stringify(cam));c.projection={type:$('ortho').checked?'orthographic':'perspective'};Plotly.relayout('plot',{'scene.camera':c});});
 ['spots','extras','labels','sheet','lines','comp','ortho','op'].forEach(id=>$(id).addEventListener('input',draw));
-$('space').onchange=()=>{buildToggles();draw();mark();};
+$('space').onchange=()=>{ZM=1;BASE=null;buildToggles();draw();mark();};
+$('zin').onclick=()=>zoom(1.4);$('zout').onclick=()=>zoom(1/1.4);$('zreset').onclick=()=>{if(ZM!==1)zoom(0);else{const c=JSON.parse(JSON.stringify(VIEWS.top));c.projection={type:$('ortho').checked?'orthographic':'perspective'};Plotly.relayout('plot',{'scene.camera':c});}};
 // 11-28: definitions below; links like model-spaces-3d.html#def-hct open that space in the viewer and scroll to its definition
-function pick(k){ if(D.spaces[k]){ $('space').value=k; buildToggles(); draw(); mark(); } }
+function pick(k){ if(D.spaces[k]){ $('space').value=k; ZM=1;BASE=null; buildToggles(); draw(); mark(); } }
 // outline the definition of the space now shown (de00 goes with CIELAB, which draws it)
 function mark(){ const v=$('space').value; document.querySelectorAll('.def').forEach(d=>d.classList.toggle('cur', d.id==='def-'+v || (v==='lab' && d.id==='def-de00' && location.hash==='#def-de00'))); }
 document.querySelectorAll('[data-show]').forEach(b=>b.onclick=()=>{ pick(b.dataset.show); window.scrollTo({top:0,behavior:'smooth'}); });
