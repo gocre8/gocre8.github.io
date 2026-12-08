@@ -836,7 +836,7 @@ document.getElementById("grayBtn").addEventListener("click",e=>{GRAY=!GRAY;e.cur
 if(navigator.standalone||matchMedia("(display-mode: standalone)").matches){const hb=document.getElementById("homeBtn");hb.hidden=false;
   hb.onclick=()=>{try{history.scrollRestoration="manual"}catch(e){}scrollTo(0,0);location.reload()}}
 // iframe embed on the website: report the page height to the host page
-function report(){try{parent.postMessage({type:"gouache-spectra-height",height:document.documentElement.scrollHeight},"*");}catch(e){}}
+function report(){try{parent.postMessage({type:"gouache-spectra-height",height:Math.ceil(document.body.getBoundingClientRect().height+14)},"*");}catch(e){}}
 window.addEventListener("load",report);window.addEventListener("resize",report);
 if(window.ResizeObserver)new ResizeObserver(report).observe(document.body);
 </script>
