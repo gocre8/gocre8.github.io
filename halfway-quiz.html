@@ -57,6 +57,22 @@ button:disabled{opacity:.45;cursor:default} details summary{cursor:pointer;color
 kbd{font:12px ui-monospace,Menlo,monospace;border:1px solid currentColor;border-radius:4px;padding:0 4px;opacity:.8}
 </style></head>
 <body>
+<!-- 12-08 Geoffrey: page links, the Safari in-app browser has no back button. Hidden when framed (the Format /color-reader page has its own links). -->
+<nav class="sitenav" aria-label="Other pages">
+  <button type="button" onclick="if(history.length>1)history.back();else location.href='gouache-spectra.html'">&lsaquo; Back</button>
+  <a href="gouache-spectra.html">Gouache paints</a>
+  <a href="model-spaces-3d.html">Color spaces</a>
+  <a href="mix-feedback.html">Mix feedback</a>
+  <a href="halfway-quiz.html" aria-current="page">Color reader</a>
+</nav>
+<style>
+  .sitenav { display:flex; flex-wrap:wrap; align-items:center; gap:6px 18px; padding:10px 20px; font-size:15px; border-bottom:1px solid var(--line); margin:0 0 12px; }
+  .sitenav a { color:inherit; text-decoration:none; padding:6px 0; }
+  .sitenav a:hover { text-decoration:underline; }
+  .sitenav a[aria-current] { font-weight:600; pointer-events:none; }
+  .sitenav button { font-size:15px; padding:6px 12px; }
+</style>
+<script>if(window.top!==window.self)document.querySelector('.sitenav').style.display='none';</script>
 <main id="start">
 <h1>How good a color reader are you?</h1>
 <p>You'll see two colors made from our paints. Slide the color between them until the three make <b>the most even steps</b>. No right or wrong answers: we're collecting what <i>eyes</i> see, to compare with what color models predict.</p>

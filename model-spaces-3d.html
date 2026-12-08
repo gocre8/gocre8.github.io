@@ -151,7 +151,11 @@ function draw(){const s=S();const tr=[];
   const c=JSON.parse(JSON.stringify(cam)); c.projection={type:$('ortho').checked?'orthographic':'perspective'};
   Plotly.react('plot',tr,{margin:{l:0,r:0,t:0,b:0},paper_bgcolor:'#fff',scene:{aspectmode:'data',camera:c,
     xaxis:{title:'',showticklabels:false},yaxis:{title:'',showticklabels:false},zaxis:{title:'lightness'}}},{displaylogo:false,responsive:true});
-  numbers(s);}
+  numbers(s);
+  // 12-08 Geoffrey: the z turntable button put M at the top. Turntable makes lightness the up axis, which is undefined when looking straight down;
+  // tip the eye a hair toward -y so Y (turned to +y on every chart) stays at the top of the screen.
+  if(!gd._ttFix&&gd.on){gd._ttFix=1;gd.on('plotly_relayout',()=>{const L=gd._fullLayout.scene;if(L.dragmode!=='turntable')return;const c=JSON.parse(JSON.stringify(L.camera));
+    if(Math.hypot(c.eye.x,c.eye.y)<0.05&&(c.eye.y!==-0.01||c.up.z!==1)){c.eye={x:0,y:-0.01,z:c.eye.z};c.up={x:0,y:0,z:1};Plotly.relayout('plot',{'scene.camera':c});}});}}
 function numbers(s){const N=s.spots[iN];const R=D.rim.map(r=>s.spots[K.indexOf(r)]).filter(ok);
   const d=R.map(p=>Math.hypot(p[0]-N[0],p[1]-N[1]));const mx=Math.max(...d),mn=Math.min(...d),mean=d.reduce((a,b)=>a+b,0)/d.length;
   const cx=R.reduce((a,p)=>a+p[0],0)/R.length,cy=R.reduce((a,p)=>a+p[1],0)/R.length;
