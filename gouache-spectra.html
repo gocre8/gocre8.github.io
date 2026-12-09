@@ -42,6 +42,7 @@ p{margin:0;max-width:66ch}
 .rtwrap{max-width:560px;margin:8px auto 0}.rtri{width:100%;height:auto;display:block}.rtri[hidden]{display:none}.rtri text{font-family:var(--f-ui)}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:16px}
 /* chart */
+.chartphoto{margin:0 0 16px;text-align:center}.chartphoto img{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}.chartphoto figcaption{font-size:13px;color:var(--ink-soft);margin-top:8px;text-align:left;max-width:440px;margin-left:auto;margin-right:auto}
 .chartgrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;align-items:start}
 @media (max-width:760px){.chartgrid{grid-template-columns:1fr}}
 #tri{width:100%;height:auto;display:block}
@@ -152,6 +153,7 @@ details.arch>summary .btn{pointer-events:none}
 
   <section aria-labelledby="h-chart">
     <h2 id="h-chart">The chart</h2>
+    <figure class="panel chartphoto"><img src="img/chart1207_photo.jpg" width="1000" height="1358" alt="Photo of the painted 12-07 chart: a triangle with yellow at the top left, blue at the bottom left and red at the right point; the mixes sit between them and the grays in the middle." loading="lazy"><figcaption>The painted chart (12-07). The photo's colours are corrected to match the spectrophotometer reads: each swatch is within 5 ΔE00 of its reading, half within 2. Screens vary, so treat it as close, not exact.</figcaption></figure>
     <div class="chartgrid">
       <div class="panel tripanel">
         <div class="bar" role="group" aria-label="Layout"><button class="btn" id="lay-m" aria-pressed="true">Hue angle</button><button class="btn" id="lay-s" aria-pressed="false">As painted</button></div>
