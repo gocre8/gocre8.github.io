@@ -42,7 +42,7 @@ p{margin:0;max-width:66ch}
 .rtwrap{max-width:560px;margin:8px auto 0}.rtri{width:100%;height:auto;display:block}.rtri[hidden]{display:none}.rtri text{font-family:var(--f-ui)}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:16px}
 /* chart */
-.chartphoto{margin:0 0 16px;text-align:center}.chartphoto img{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}.chartphoto figcaption{font-size:13px;color:var(--ink-soft);margin-top:8px;text-align:left;max-width:440px;margin-left:auto;margin-right:auto}
+.chartphoto{position:relative;max-width:440px;margin:0 auto;cursor:pointer}.chartphoto img{display:block;width:100%;height:auto}.chartphoto svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .chartgrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;align-items:start}
 @media (max-width:760px){.chartgrid{grid-template-columns:1fr}}
 #tri{width:100%;height:auto;display:block}
@@ -153,10 +153,10 @@ details.arch>summary .btn{pointer-events:none}
 
   <section aria-labelledby="h-chart">
     <h2 id="h-chart">The chart</h2>
-    <figure class="panel chartphoto"><img src="img/chart1207_photo.jpg" width="1000" height="1358" alt="Photo of the painted 12-07 chart: a triangle with yellow at the top left, blue at the bottom left and red at the right point; the mixes sit between them and the grays in the middle." loading="lazy"><figcaption>The painted chart (12-07). The photo's colours are corrected to match the spectrophotometer reads: each swatch is within 1.3 ΔE00 of its reading, except the yellow and blue corners (about 4), which are brighter than a screen can show. Screens vary, so treat it as close, not exact.</figcaption></figure>
     <div class="chartgrid">
       <div class="panel tripanel">
-        <div class="bar" role="group" aria-label="Layout"><button class="btn" id="lay-m" aria-pressed="true">Hue angle</button><button class="btn" id="lay-s" aria-pressed="false">As painted</button></div>
+        <div class="bar" role="group" aria-label="Layout"><button class="btn" id="lay-p" aria-pressed="true">Photo</button><button class="btn" id="lay-s" aria-pressed="false">As painted</button><button class="btn" id="lay-m" aria-pressed="false">Mapped</button></div>
+        <div class="chartphoto" id="photoBox"><img id="photoImg" src="img/chart1207_photo.jpg" width="1000" height="1358" alt="Photo of the painted 12-07 chart: a triangle with yellow at the top left, blue at the bottom left and red at the right point; the mixes sit between them and the grays in the middle."><svg id="photoSel" viewBox="0 0 1 1.358" preserveAspectRatio="none" aria-hidden="true"></svg></div>
         <svg id="tri" viewBox="0 0 440 400" role="group" aria-label="Chart swatches arranged by mixture"></svg>
         <p class="more" id="layNote"></p>
       </div>
@@ -288,8 +288,8 @@ const WORK={YM:"YM thick 10-23",YYM:"YYM +39Y thick 10-22",YMM:"YMM +16M thick 1
 const slotItem=k=>chartItem[k]||byName[WORK[k]]||null;
 const PARENTS={CY:["Y","C"],YM:["Y","M"],CM:["C","M"],CYY:["Y","CY"],CCY:["CY","C"],YYM:["Y","YM"],YMM:["YM","M"],CCM:["C","CM"],CMM:["CM","M"],NY:["N","Y"],NC:["N","C"],NM:["N","M"],NCY:["N","CY"],NYM:["N","YM"],NMC:["N","CM"]};
 const NAMES={Y:"yellow",C:"cyan",M:"red",N:"neutral gray",CY:"green",YM:"orange",CM:"purple",CYY:"yellow-green",CCY:"blue-green",YYM:"yellow-orange",YMM:"red-orange",CCM:"blue-purple",CMM:"red-purple",NY:"neutral yellow",NC:"neutral cyan",NM:"neutral red",NCY:"neutral green",NYM:"neutral orange",NMC:"neutral purple"};
-// triangle geometry: Y top, C bottom-left, M bottom-right; tertiaries on the edges; neutrals between N and their colour
-const P={Y:[220,40],C:[50,335],M:[390,335]};
+// triangle geometry (as painted): Y top-left, C bottom-left, M right point; tertiaries on the edges; neutrals between N and their colour
+const P={Y:[96,28],C:[96,372],M:[394,200]};   // 12-08 Geoffrey: tilted to match the painted chart (Y top left, C bottom left, M right point)
 const lerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
 P.CY=lerp(P.Y,P.C,.5);P.YM=lerp(P.Y,P.M,.5);P.CM=lerp(P.C,P.M,.5);
 P.CYY=lerp(P.Y,P.C,.25);P.CCY=lerp(P.Y,P.C,.75);P.YYM=lerp(P.Y,P.M,.25);P.YMM=lerp(P.Y,P.M,.75);P.CCM=lerp(P.C,P.M,.25);P.CMM=lerp(P.C,P.M,.75);
@@ -405,7 +405,9 @@ function measured(){
       const ws=w.reduce((a,b)=>a+b);x=[x[0]-.3*gx/ws,x[1]-.3*gy/ws]}
     gpos[g]=x}
   MEAS={pos,gpos,err:Math.round(100*sum/cnt)};return MEAS}
-let layout="m";   // 11-19 Geoffrey: the top chart's second layout is HUE ANGLE (like the class charts), and it is the default view
+let layout="p";   // 12-08 Geoffrey: tabs Photo (default) → As painted → Mapped (hue angle, 11-19)
+// where each swatch sits in the photo (x and y as fractions of the photo's width), for tapping the photo
+const PH={"Y":[0.1087,0.2038],"YYM":[0.2242,0.2649],"YM":[0.5503,0.5163],"YMM":[0.7337,0.5842],"M":[0.8832,0.6522],"CMM":[0.7473,0.7065],"CM":[0.4484,0.9239],"CCM":[0.2242,0.9851],"C":[0.1087,1.0598],"CCY":[0.1087,0.9103],"CY":[0.1087,0.6114],"CYY":[0.1087,0.3261],"NY":[0.2242,0.4076],"NCY":[0.2242,0.6114],"NC":[0.2242,0.8492],"NMC":[0.4076,0.8016],"NM":[0.6114,0.625],"NYM":[0.4076,0.4891],"N":[0.4076,0.6454]};
 // hue angle layout (11-19, replaces 'measured spacing'): seen from above, angle = hue h°, distance from the centre = chroma C*, gray at the centre
 let HUE=null;
 function hueAngle(){
@@ -418,6 +420,11 @@ function hueAngle(){
   HUE={pos,gpos,K};return HUE}
 function drawTri(){
   const svg=document.getElementById("tri");svg.innerHTML="";
+  const pb=document.getElementById("photoBox");pb.hidden=layout!=="p";svg.style.display=layout==="p"?"none":"";
+  ["p","s","m"].forEach(l=>document.getElementById("lay-"+l).setAttribute("aria-pressed",layout===l));
+  if(layout==="p"){document.getElementById("photoImg").src=GRAY?"img/chart1207_photo_gray.jpg":"img/chart1207_photo.jpg";
+    const ps=document.getElementById("photoSel"),q=PH[sel];ps.innerHTML=q?`<circle cx="${q[0]}" cy="${q[1]}" r=".045" fill="none" stroke="#fff" stroke-width=".008"/><circle cx="${q[0]}" cy="${q[1]}" r=".053" fill="none" stroke="#000" stroke-width=".006"/>`:"";
+    document.getElementById("layNote").textContent=(GRAY?"Each spot shown at its lightness (L*) alone. ":"")+"The painted chart (12-07). Tap a swatch to see its spectrum. The photo's colours are corrected to match the spectrophotometer reads: each swatch is within 1.3 ΔE00 of its reading, except the yellow and blue corners (about 4), which are brighter than a screen can show. Screens vary, so treat it as close, not exact.";return}
   const Q=layout==="m"?{...P,...hueAngle().pos}:P,r=layout==="m"?11:21;
   if(layout==="m"){const K=hueAngle().K;[20,40,60,80,100].forEach(c=>{if(c*K>200)return;el("circle",{cx:220,cy:200,r:c*K,fill:"none",stroke:"var(--line)","stroke-width":.7},svg);const x=el("text",{x:223,y:200-c*K-2,style:"font-size:8px;fill:var(--ink-ghost)"},svg);x.textContent=c});
     el("line",{x1:30,y1:200,x2:410,y2:200,stroke:"var(--line)","stroke-width":.5},svg);el("line",{x1:220,y1:15,x2:220,y2:385,stroke:"var(--line)","stroke-width":.5},svg)}
@@ -428,7 +435,7 @@ function drawTri(){
     // one size for every swatch, so gaps between circles match the distances between centres
     el("circle",{cx:Q[k][0],cy:Q[k][1],r:r+3,fill:"var(--panel)",class:"ring",stroke:"var(--line)","stroke-width":1},g);
     el("circle",{cx:Q[k][0],cy:Q[k][1],r,fill:it?sw(it):"var(--well)",stroke:"rgba(0,0,0,.12)","stroke-width":1,"stroke-dasharray":it&&!chartItem[k]?"3 3":"none"},g);
-    const below=Q[k][1]>300,t=el("text",{x:Q[k][0],y:Q[k][1]+(below?r+16:-r-8),"text-anchor":"middle"},g);t.textContent=k;
+    const below=Q[k][1]>300,side=layout==="s"&&Q[k][0]<120,t=el("text",side?{x:Q[k][0]-r-7,y:Q[k][1]+4,"text-anchor":"end"}:{x:Q[k][0],y:Q[k][1]+(below?r+16:-r-8),"text-anchor":"middle"},g);t.textContent=k;
     if(["Y","C","M"].includes(k))t.setAttribute("style","font-weight:700;fill:var(--ink)");
     g.addEventListener("click",()=>{sel=k;drawTri();drawDetail()});
     g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();sel=k;drawTri();drawDetail()}});
@@ -437,11 +444,12 @@ function drawTri(){
     el("line",{x1:Q[k][0],y1:Q[k][1],x2:G[0],y2:G[1],stroke:"var(--ink)","stroke-width":1.2,"stroke-opacity":.6},svg);
     const gg=el("g",{"aria-label":`Goal ${k}`},svg);el("circle",{cx:G[0],cy:G[1],r:8,fill:"none",stroke:"var(--ink)","stroke-width":1},gg);
     el("circle",{cx:G[0],cy:G[1],r:4.5,fill:GRAY?grayHex(g.L):g.hex,stroke:"var(--ink)","stroke-width":1},gg)}}
-  document.getElementById("lay-s").setAttribute("aria-pressed",layout==="s");document.getElementById("lay-m").setAttribute("aria-pressed",layout==="m");
   document.getElementById("layNote").textContent=layout==="m"
     ?`Seen from above, like the class charts below: the angle is the hue (h°) and the distance from the centre is chroma (C*, rings every 20); gray sits at the centre, so each neutral mix should lie on the line from its colour toward the centre. Value (light/dark) is not shown here; tap a swatch for it. Dashed circles are working mixes, not final values. Small ringed dots are the goals (adopted 11-18); a dark line joins each swatch to its goal, so a long line means the swatch is off its goal.`
     :"Arranged by recipe: secondaries halfway along each edge, tertiaries between, gray in the centre, and the neutral mixes halfway between gray and their colour.";
 }
+document.getElementById("lay-p").addEventListener("click",()=>{layout="p";drawTri()});
+document.getElementById("photoBox").addEventListener("click",e=>{const r=e.currentTarget.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.width;let best=null,bd=.13;for(const k in PH){const d=Math.hypot(PH[k][0]-x,PH[k][1]-y);if(d<bd){bd=d;best=k}}if(best){sel=best;drawTri();drawDetail()}});
 document.getElementById("lay-s").addEventListener("click",()=>{layout="s";drawTri()});
 document.getElementById("lay-m").addEventListener("click",()=>{layout="m";drawTri()});
 function drawDetail(){
